@@ -1,0 +1,2771 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="description" content="晋城矿区健康数据平台腾讯云部署与 PDF 解析年度预算报价单，支持架构切换、资源包最优组合测算、次年续费预估及打印导出。">
+  <title>腾讯云部署与解析预算报价单｜晋城矿区健康数据平台</title>
+  <script>
+    if (new URLSearchParams(window.location.search).get('embed') === '1') {
+      document.documentElement.classList.add('embedded');
+    }
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f3f6fa;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --surface-muted: #f1f5f9;
+      --ink: #0f172a;
+      --ink-secondary: #334155;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --line-strong: #cbd5e1;
+
+      --brand: #0052d9;
+      --brand-hover: #003cab;
+      --brand-soft: #ecf2fe;
+      --brand-border: #b5c7ff;
+
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+
+      --navy: #0b1528;
+      --navy-mid: #162544;
+
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 12px 32px -4px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+      font-synthesis: none;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    a { color: var(--brand); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+    [hidden] { display: none !important; }
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* Top Navigation Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 21, 40, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      color: #fff;
+    }
+    .topbar-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand-id {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      flex: none;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #2563eb, #0052d9);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 16px;
+      color: #fff;
+    }
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .brand-title {
+      font-size: 14px;
+      font-weight: 650;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: #94a3b8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .topbar-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .nav-link {
+      color: #cbd5e1;
+      font-size: 13px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      transition: color 0.15s, background 0.15s;
+    }
+    .nav-link:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+      text-decoration: none;
+    }
+    .btn-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .btn-top:hover { background: rgba(255, 255, 255, 0.16); }
+    .btn-top.primary {
+      background: var(--brand);
+      border-color: #2563eb;
+    }
+    .btn-top.primary:hover { background: #1d4ed8; }
+
+    /* Main Container */
+    .shell {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 24px 24px 88px;
+    }
+
+    /* Executive Quotation Hero */
+    .quote-hero {
+      background:
+        radial-gradient(circle at 88% 18%, rgba(37, 99, 235, 0.28), transparent 44%),
+        radial-gradient(circle at 10% 90%, rgba(14, 165, 233, 0.14), transparent 40%),
+        linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+      color: #fff;
+      border-radius: var(--radius-lg);
+      padding: 28px 32px 26px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      position: relative;
+      overflow: hidden;
+    }
+    .quote-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 20px;
+      padding-bottom: 18px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 12.5px;
+      color: #94a3b8;
+    }
+    .meta-tags {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 16px;
+    }
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.18);
+      border: 1px solid rgba(96, 165, 250, 0.3);
+      color: #bfdbfe;
+      font-weight: 600;
+      font-size: 12px;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.85fr);
+      gap: 28px;
+      align-items: center;
+    }
+    .hero-title {
+      margin: 0 0 10px;
+      font-size: clamp(24px, 2.8vw, 34px);
+      line-height: 1.25;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+    }
+    .hero-desc {
+      margin: 0 0 20px;
+      color: #cbd5e1;
+      font-size: 14.5px;
+      line-height: 1.7;
+      max-width: 640px;
+    }
+
+    /* Quick Preset Switcher */
+    .preset-label {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-bottom: 8px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .preset-btn {
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #e2e8f0;
+      font-size: 13px;
+      font-weight: 550;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.16s;
+    }
+    .preset-btn:hover {
+      background: rgba(255, 255, 255, 0.13);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+    .preset-btn.active {
+      background: #fff;
+      color: var(--navy);
+      border-color: #fff;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    }
+    .preset-tag {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(16, 185, 129, 0.22);
+      color: #6ee7b7;
+      font-weight: 600;
+    }
+    .preset-btn.active .preset-tag {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+    }
+
+    /* Hero Price Summary Box */
+    .hero-price-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 20px 22px;
+      backdrop-filter: blur(8px);
+    }
+    .hero-price-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+    .hero-scheme-badge {
+      font-size: 11.5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      font-weight: 600;
+    }
+    .hero-price-main {
+      font-size: clamp(36px, 4.2vw, 48px);
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: #fff;
+      margin-bottom: 14px;
+    }
+    .hero-price-main .currency {
+      font-size: 0.52em;
+      font-weight: 650;
+      margin-right: 3px;
+      color: #93c5fd;
+      vertical-align: 0.22em;
+    }
+    .hero-price-main .unit {
+      font-size: 13px;
+      font-weight: 500;
+      color: #94a3b8;
+      letter-spacing: 0;
+      margin-left: 6px;
+    }
+    .hero-submetrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .submetric span {
+      display: block;
+      font-size: 11.5px;
+      color: #94a3b8;
+    }
+    .submetric strong {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      color: #f1f5f9;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Workload KPI Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin: 18px 0 26px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .kpi-label {
+      font-size: 12.5px;
+      color: var(--muted);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .kpi-val {
+      font-size: 23px;
+      font-weight: 750;
+      color: var(--ink);
+      line-height: 1.25;
+      margin: 6px 0 4px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    /* Print-Only Configuration Summary */
+    .print-config-summary { display: none; }
+
+    /* Main Workbench Grid */
+    .workbench {
+      display: grid;
+      grid-template-columns: minmax(0, 1.06fr) minmax(380px, 0.94fr);
+      gap: 24px;
+      align-items: start;
+    }
+    .config-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Config Section Cards */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-sm);
+    }
+    .panel-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      letter-spacing: 0.03em;
+    }
+    .panel-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.35;
+    }
+    .panel-desc {
+      margin: 3px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Radio Option Cards */
+    .choice-fieldset {
+      border: 0;
+      padding: 0;
+      margin: 0;
+      min-width: 0;
+    }
+    .choice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .option-card {
+      position: relative;
+      display: block;
+      cursor: pointer;
+      min-width: 0;
+    }
+    .option-card input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .option-body {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 15px 16px;
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      transition: border-color 0.16s, background-color 0.16s, box-shadow 0.16s;
+    }
+    .option-card:hover .option-body {
+      border-color: var(--line-strong);
+      background: var(--surface-subtle);
+    }
+    .option-card input:checked + .option-body {
+      border-color: var(--brand);
+      background: #f5f8ff;
+      box-shadow: 0 0 0 1px var(--brand);
+    }
+    .option-card input:focus-visible + .option-body {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+    .option-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .option-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .option-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.35;
+    }
+    .badge-rec {
+      font-size: 11px;
+      font-weight: 650;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+    }
+    .radio-dot {
+      width: 18px;
+      height: 18px;
+      flex: none;
+      border-radius: 50%;
+      border: 1.5px solid var(--line-strong);
+      background: #fff;
+      display: grid;
+      place-items: center;
+      margin-top: 1px;
+      transition: all 0.15s;
+    }
+    .option-card input:checked + .option-body .radio-dot {
+      border-color: var(--brand);
+      background: var(--brand);
+    }
+    .radio-dot::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #fff;
+      opacity: 0;
+      transform: scale(0.5);
+      transition: all 0.15s;
+    }
+    .option-card input:checked + .option-body .radio-dot::after {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .option-meta {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+    .option-price {
+      margin-top: auto;
+      padding-top: 9px;
+      border-top: 1px dashed var(--line);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--brand);
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .option-wide {
+      grid-column: 1 / -1;
+    }
+
+    /* Sub-configuration Box */
+    .sub-box {
+      margin-top: 12px;
+      padding: 14px 16px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    .sub-box label {
+      display: block;
+      font-size: 13px;
+      font-weight: 650;
+      color: var(--ink-secondary);
+      margin-bottom: 7px;
+    }
+    .select-input {
+      width: 100%;
+      border: 1px solid var(--line-strong);
+      background-color: #fff;
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 9px 36px 9px 12px;
+      font-size: 14px;
+      font-weight: 550;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23475569' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-position: right 12px center;
+      background-repeat: no-repeat;
+    }
+
+    /* Checkboxes & Toggle Rows */
+    .check-list {
+      display: grid;
+      gap: 10px;
+    }
+    .check-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 13px 15px;
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+      cursor: pointer;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+    .check-item:hover {
+      border-color: var(--line-strong);
+      background: var(--surface-subtle);
+    }
+    .check-item:has(input:checked) {
+      border-color: var(--brand);
+      background: #f5f8ff;
+    }
+    .check-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      flex: none;
+      margin: 2px 0 0;
+      accent-color: var(--brand);
+      cursor: pointer;
+    }
+    .check-content {
+      flex: 1;
+      min-width: 0;
+    }
+    .check-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .check-title-row strong {
+      font-size: 14px;
+      color: var(--ink);
+      line-height: 1.35;
+    }
+    .check-badge {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+    .check-item:has(input:checked) .check-badge {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+    }
+    .check-content small {
+      display: block;
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.45;
+      margin-top: 3px;
+    }
+    .helper-note {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: 10px 0 0;
+      line-height: 1.55;
+    }
+
+    .sub-divider {
+      height: 1px;
+      background: var(--line);
+      margin: 18px 0;
+    }
+    .sub-heading {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Zero Parse Banner */
+    .zero-parse-banner {
+      padding: 14px 16px;
+      border: 1px solid var(--emerald-border);
+      background: var(--emerald-soft);
+      border-radius: 10px;
+      color: #065f46;
+    }
+    .zero-parse-banner strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 2px;
+    }
+    .zero-parse-banner p {
+      margin: 0;
+      font-size: 12.5px;
+      color: #047857;
+    }
+
+    /* Slider & Resource Pack Box */
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .slider-head label {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 650;
+      color: var(--ink);
+    }
+    .slider-val {
+      font-size: 16px;
+      font-weight: 750;
+      color: var(--brand);
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--brand);
+      height: 26px;
+      margin: 0;
+      cursor: pointer;
+    }
+    .quick-chips {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+    .quick-chips span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .chip-group {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .pct-chip {
+      padding: 2px 8px;
+      font-size: 12px;
+      border-radius: 5px;
+      border: 1px solid var(--line-strong);
+      background: #fff;
+      color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+    .pct-chip:hover { border-color: var(--brand); color: var(--brand); }
+    .pct-chip.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .pack-plan-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 9px;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      font-size: 12.5px;
+      color: #92400e;
+      line-height: 1.55;
+    }
+    .pack-plan-box strong {
+      color: #78350f;
+      font-weight: 700;
+    }
+
+    /* Workload Assumptions Details */
+    .params-details {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .params-details summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      user-select: none;
+    }
+    .params-details summary::-webkit-details-marker { display: none; }
+    .summary-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .summary-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .summary-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .summary-chevron {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--surface-muted);
+      color: var(--ink-secondary);
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      transition: transform 0.2s;
+      flex: none;
+    }
+    .params-details[open] .summary-chevron {
+      transform: rotate(180deg);
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+    .params-body {
+      padding: 4px 24px 22px;
+      border-top: 1px solid var(--line);
+    }
+    .params-toolbar {
+      display: flex;
+      justify-content: flex-end;
+      padding: 12px 0 8px;
+    }
+    .btn-reset {
+      font-size: 12.5px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      font-weight: 600;
+    }
+    .btn-reset:hover { border-color: var(--brand); color: var(--brand); }
+    .params-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .field-group label {
+      font-size: 12.5px;
+      font-weight: 650;
+      color: var(--ink-secondary);
+    }
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .input-wrap input {
+      width: 100%;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      padding: 8px 48px 8px 11px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 14.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .input-wrap input:focus {
+      border-color: var(--brand);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(0, 82, 217, 0.12);
+    }
+    .input-unit {
+      position: absolute;
+      right: 11px;
+      font-size: 12px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    /* Right Column: Formal Quotation Sheet */
+    .quote-sheet {
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      position: sticky;
+      top: 72px;
+    }
+    .sheet-head {
+      padding: 20px 24px 16px;
+      background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+      border-bottom: 1px solid var(--line);
+    }
+    .sheet-head-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+    .sheet-head h2 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 750;
+      letter-spacing: -0.01em;
+    }
+    .currency-tag {
+      font-size: 11.5px;
+      font-weight: 650;
+      color: var(--ink-secondary);
+      background: var(--surface-muted);
+      padding: 2px 8px;
+      border-radius: 5px;
+    }
+    .sheet-head p {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Cost Composition Visual Bar */
+    .cost-bar-wrap {
+      padding: 14px 24px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--line);
+    }
+    .cost-bar-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--line);
+      overflow: hidden;
+      display: flex;
+      gap: 2px;
+    }
+    .cost-seg {
+      height: 100%;
+      transition: width 0.25s ease;
+      min-width: 0;
+    }
+    .seg-compute { background: #0052d9; }
+    .seg-storage { background: #0ea5e9; }
+    .seg-domain  { background: #64748b; }
+    .seg-api     { background: #f59e0b; }
+    .cost-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      margin-top: 9px;
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-variant-numeric: tabular-nums;
+    }
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      flex: none;
+    }
+
+    /* Formal Itemized Table */
+    .quote-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .quote-table th {
+      text-align: left;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 10px 24px;
+      background: #fcfdfe;
+      border-bottom: 1px solid var(--line);
+      letter-spacing: 0.02em;
+    }
+    .quote-table th:last-child {
+      text-align: right;
+    }
+    .quote-table td {
+      padding: 12px 24px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: top;
+    }
+    .quote-table tr:last-child td {
+      border-bottom: 0;
+    }
+    .item-name {
+      display: block;
+      font-size: 14px;
+      font-weight: 650;
+      color: var(--ink);
+      line-height: 1.35;
+    }
+    .item-spec {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-top: 2px;
+    }
+    .item-amount {
+      text-align: right;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .row-muted .item-name,
+    .row-muted .item-amount {
+      color: #94a3b8;
+    }
+    .row-api-active .item-amount {
+      color: var(--amber);
+    }
+
+    /* Sheet Total Footer */
+    .sheet-total-box {
+      margin: 4px 24px 0;
+      padding: 16px 0 14px;
+      border-top: 2px solid var(--navy);
+    }
+    .total-primary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+    }
+    .total-primary-row .lbl {
+      font-size: 15px;
+      font-weight: 750;
+      color: var(--ink);
+    }
+    .total-primary-row .val {
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--brand);
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+      font-variant-numeric: tabular-nums;
+    }
+    .total-secondary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--line);
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+    .total-secondary-row strong {
+      font-weight: 700;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sheet-explain {
+      margin: 10px 24px 16px;
+      padding: 11px 13px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--line);
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      line-height: 1.55;
+    }
+    .sheet-actions {
+      padding: 0 24px 22px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .btn-action {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 650;
+      border: 1px solid var(--line-strong);
+      background: #fff;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .btn-action:hover {
+      background: var(--surface-subtle);
+      border-color: #94a3b8;
+    }
+    .btn-action.primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+    .btn-action.primary:hover {
+      background: var(--brand-hover);
+    }
+
+    /* Lower Sections */
+    .section-block {
+      margin-top: 44px;
+    }
+    .section-header {
+      margin-bottom: 18px;
+    }
+    .section-header h2 {
+      margin: 0 0 5px;
+      font-size: 22px;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+    }
+    .section-header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* 4-Scheme Comparison Matrix */
+    .scheme-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .scheme-card {
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.16s, box-shadow 0.16s;
+    }
+    .scheme-card.current {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 1px var(--brand), var(--shadow-md);
+      background: linear-gradient(180deg, #f5f9ff 0%, #ffffff 38%);
+    }
+    .scheme-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .scheme-card h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 750;
+    }
+    .scheme-price {
+      font-size: 25px;
+      font-weight: 800;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      margin: 8px 0 2px;
+    }
+    .scheme-price span {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-left: 3px;
+    }
+    .scheme-unit {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+    .scheme-specs {
+      list-style: none;
+      padding: 12px 0 0;
+      margin: 0 0 16px;
+      border-top: 1px solid var(--line);
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      display: grid;
+      gap: 7px;
+    }
+    .scheme-specs li {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .scheme-specs li span:first-child { color: var(--muted); }
+    .scheme-specs li strong { font-weight: 600; text-align: right; }
+    .scheme-apply-btn {
+      margin-top: auto;
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--line-strong);
+      background: #fff;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 650;
+      transition: all 0.15s;
+    }
+    .scheme-apply-btn:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+    .scheme-card.current .scheme-apply-btn {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+
+    /* Data Flow Cards */
+    .flow-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .flow-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .flow-step {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 750;
+      color: var(--brand);
+      background: var(--brand-soft);
+      padding: 2px 8px;
+      border-radius: 5px;
+      margin-bottom: 8px;
+    }
+    .flow-card strong {
+      display: block;
+      font-size: 15px;
+      margin-bottom: 5px;
+    }
+    .flow-card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .governance-alert {
+      margin-top: 16px;
+      padding: 15px 18px;
+      border-radius: var(--radius-md);
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      border-left: 4px solid var(--amber);
+      font-size: 13.5px;
+      color: #78350f;
+      line-height: 1.6;
+    }
+    .governance-alert strong { font-weight: 700; }
+
+    /* Basis & Scope Exclusions */
+    .basis-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 18px;
+    }
+    .basis-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-sm);
+    }
+    .basis-card h3 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      font-weight: 750;
+    }
+    .basis-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+      display: grid;
+      gap: 8px;
+      line-height: 1.6;
+    }
+    .source-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+    .source-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--line);
+      color: var(--ink-secondary);
+      font-size: 12.5px;
+      font-weight: 550;
+      transition: all 0.15s;
+    }
+    .source-pill:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+      background: var(--brand-soft);
+      text-decoration: none;
+    }
+    .exclusion-tags {
+      display: grid;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+    .exclusion-item {
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--line);
+      line-height: 1.45;
+    }
+    .exclusion-item strong {
+      color: var(--ink);
+      font-weight: 650;
+    }
+    .foot-note {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Mobile Sticky Bottom Bar */
+    .mobile-bar {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--line-strong);
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .mobile-bar-price small {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .mobile-bar-price strong {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--brand);
+      font-variant-numeric: tabular-nums;
+    }
+    .mobile-bar-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Print Sign-off Block (Hidden on Screen) */
+    .print-signoff { display: none; }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1024px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 20px; }
+      .workbench { grid-template-columns: 1fr; }
+      .quote-sheet { position: static; }
+      .scheme-grid { grid-template-columns: repeat(2, 1fr); }
+      .basis-grid { grid-template-columns: 1fr; }
+      .nav-link { display: none; }
+    }
+
+    @media (max-width: 680px) {
+      .topbar-inner { padding: 10px 16px; }
+      .brand-sub { display: none; }
+      .shell { padding: 16px 16px 96px; }
+      .quote-hero { padding: 20px 18px; }
+      .kpi-strip { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .kpi-val { font-size: 20px; }
+      .panel { padding: 18px 16px; }
+      .choice-grid { grid-template-columns: 1fr; }
+      .params-grid { grid-template-columns: 1fr; }
+      .params-details summary, .params-body { padding-left: 16px; padding-right: 16px; }
+      .sheet-head, .cost-bar-wrap, .sheet-actions { padding-left: 16px; padding-right: 16px; }
+      .quote-table th, .quote-table td { padding-left: 16px; padding-right: 16px; }
+      .sheet-total-box, .sheet-explain { margin-left: 16px; margin-right: 16px; }
+      .scheme-grid { grid-template-columns: 1fr; }
+      .flow-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .mobile-bar { display: flex; }
+    }
+
+    @media (max-width: 440px) {
+      .flow-grid { grid-template-columns: 1fr; }
+      .hero-submetrics { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+
+    html.embedded .topbar,
+    html.embedded .mobile-bar { display: none !important; }
+    html.embedded .shell { padding: 12px 12px 36px; }
+
+    /* Formal A4 Print Stylesheet */
+    @media print {
+      @page { size: A4; margin: 12mm 14mm; }
+      body { background: #fff; color: #000; font-size: 12.5px; }
+      .topbar, .preset-label, .preset-bar, .config-stack, .sheet-actions, .scheme-apply-btn, .mobile-bar, .source-links {
+        display: none !important;
+      }
+      .shell { max-width: none; padding: 0; }
+      .quote-hero {
+        background: #fff !important;
+        color: #000 !important;
+        border: 1.5px solid #0f172a;
+        box-shadow: none;
+        padding: 16px 20px;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+      .quote-meta-bar { border-bottom-color: #cbd5e1; color: #475569; margin-bottom: 12px; padding-bottom: 10px; }
+      .meta-pill { background: #f1f5f9; color: #0f172a; border-color: #94a3b8; }
+      .hero-grid { grid-template-columns: 1.3fr 0.9fr; gap: 16px; }
+      .hero-title { font-size: 21px; color: #0f172a; }
+      .hero-desc { color: #334155; font-size: 12px; margin-bottom: 0; }
+      .hero-price-card { background: #f8fafc; border: 1px solid #cbd5e1; padding: 12px 16px; }
+      .hero-price-head, .submetric span, .hero-price-main .unit { color: #475569; }
+      .hero-scheme-badge { background: #e2e8f0; color: #0f172a; }
+      .hero-price-main, .submetric strong { color: #0f172a; }
+      .hero-price-main .currency { color: #0052d9; }
+      .hero-submetrics { border-top-color: #cbd5e1; }
+
+      .kpi-strip { margin: 12px 0; gap: 8px; }
+      .kpi-card { padding: 10px 12px; box-shadow: none; border-color: #cbd5e1; }
+      .kpi-val { font-size: 16px; }
+
+      .print-config-summary {
+        display: block;
+        margin-bottom: 12px;
+        padding: 10px 14px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background: #f8fafc;
+        font-size: 12px;
+      }
+      .workbench { display: block; }
+      .quote-sheet { position: static; box-shadow: none; border-color: #94a3b8; }
+      .cost-bar-wrap { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .section-block { margin-top: 20px; break-inside: avoid; }
+      .scheme-grid { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+      .scheme-card { padding: 12px; box-shadow: none; }
+      .scheme-price { font-size: 18px; }
+      .flow-card, .basis-card { box-shadow: none; padding: 12px 14px; }
+      .print-signoff {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 24px;
+        margin-top: 26px;
+        padding-top: 16px;
+        border-top: 1px solid #94a3b8;
+        font-size: 12px;
+        color: #334155;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-id">
+        <span class="brand-logo" aria-hidden="true">健</span>
+        <div class="brand-text">
+          <span class="brand-title">晋城矿区健康数据平台</span>
+          <span class="brand-sub">腾讯云基础资源与 PDF 解析年度预算报价单</span>
+        </div>
+      </div>
+      <nav class="topbar-nav" aria-label="页面快捷操作">
+        <a class="nav-link" href="#quote-sheet">报价明细</a>
+        <a class="nav-link" href="#scheme-compare">方案对比</a>
+        <a class="nav-link" href="#method">计费依据</a>
+        <button class="btn-top" id="top-copy-btn" type="button">复制摘要</button>
+        <button class="btn-top primary" id="top-print-btn" type="button">打印 / 导出 PDF</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- Executive Quotation Header -->
+    <section class="quote-hero" aria-labelledby="page-title">
+      <div class="quote-meta-bar">
+        <div class="meta-tags">
+          <span class="meta-pill">预算报价单 · MK-CLOUD-202612</span>
+          <span id="quote-price-basis">报价口径：腾讯云中国内地活动首购价（RMB）</span>
+        </div>
+        <span>测算基准日：2026-12-03</span>
+      </div>
+
+      <div class="hero-grid">
+        <div>
+          <h1 class="hero-title" id="page-title">腾讯云部署与 PDF 解析预算报价单</h1>
+          <p class="hero-desc">
+            面向体检报告与健康问卷系统的云端部署测算。默认按每年 <strong>3 万份体检报告 + 3 万份问卷报告</strong> 估算，支持实时切换服务器活动价或常规价、数据库架构、上游结构化直连与云解析比例，自动生成采购清单与后续年度预算。
+          </p>
+          <div class="preset-label">快速切换典型预设方案：</div>
+          <div class="preset-bar" role="group" aria-label="预设方案切换">
+            <button class="preset-btn" type="button" data-preset="recommended">
+              标准托管版 <span class="preset-tag">推荐</span>
+            </button>
+            <button class="preset-btn active" type="button" data-preset="economy">
+              同机自维版
+            </button>
+            <button class="preset-btn" type="button" data-preset="hybrid10">
+              混合解析版（10% 上云）
+            </button>
+            <button class="preset-btn" type="button" data-preset="cloud100">
+              全量云解析版
+            </button>
+          </div>
+        </div>
+
+        <div class="hero-price-card" aria-live="polite" aria-atomic="true">
+          <div class="hero-price-head">
+            <span>当前所选方案 · 首期预算总计</span>
+            <span class="hero-scheme-badge" id="hero-scheme-label">同机 MySQL + 本地解析</span>
+          </div>
+          <div class="hero-price-main">
+            <span class="currency">¥</span><output id="hero-total">512</output><span class="unit">/ 首期</span>
+          </div>
+          <div class="hero-submetrics">
+            <div class="submetric">
+              <span>折合月均</span>
+              <strong id="hero-monthly">¥43 / 月</strong>
+            </div>
+            <div class="submetric">
+              <span>单份报告均摊</span>
+              <strong id="hero-per-doc">¥0.009 / 份</strong>
+            </div>
+            <div class="submetric">
+              <span id="hero-year2-label">后续年度保守估算</span>
+              <strong id="hero-year2">¥1,259 / 年</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Key Workload Metrics -->
+    <section class="kpi-strip" aria-label="核心测算规模指标">
+      <div class="kpi-card">
+        <div class="kpi-label"><span>年度新增报告总量</span></div>
+        <div class="kpi-val" id="doc-count">6 万份</div>
+        <div class="kpi-sub" id="doc-sub">体检 3 万份 · 问卷 3 万份</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label"><span>待解析 PDF 总页数</span></div>
+        <div class="kpi-val" id="page-count">54 万页</div>
+        <div class="kpi-sub" id="page-sub">结构化已减免 0 页</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label"><span>年末 COS 原件总占用</span></div>
+        <div class="kpi-val" id="storage-count">192 GB</div>
+        <div class="kpi-sub" id="storage-sub">主桶 96 GB + 异地灾备 96 GB</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label"><span>云 API 解析采购量</span></div>
+        <div class="kpi-val" id="api-page-count">0 页</div>
+        <div class="kpi-sub" id="api-page-sub">全部由本地电脑免费解析</div>
+      </div>
+    </section>
+
+    <!-- Print-Only Active Config Summary -->
+    <div class="print-config-summary" id="print-config-summary"></div>
+
+    <!-- Two-Column Workbench -->
+    <div class="workbench">
+      <!-- Left: Interactive Configuration -->
+      <div class="config-stack">
+        <!-- Step 1: Compute & Database -->
+        <section class="panel" aria-labelledby="step1-title">
+          <div class="panel-head">
+            <div>
+              <span class="step-badge">模块 01</span>
+              <h2 class="panel-title" id="step1-title">核心计算与数据库架构</h2>
+              <p class="panel-desc">应用服务统一部署于腾讯云轻量应用服务器，可选同机自建或托管独立数据库。</p>
+            </div>
+          </div>
+
+          <div class="sub-box">
+            <label for="server-pricing">服务器采购价格口径</label>
+            <select class="select-input" id="server-pricing">
+              <option value="promo" selected>活动首购价 · 2核4GB / 60GB SSD · ¥188 / 年（个人专享）</option>
+              <option value="standard">常规年付价 · 2核4GB / 60GB SSD · ¥663 / 年</option>
+            </select>
+            <p class="panel-desc" id="server-price-note">活动价需符合个人专享、首单等购买资格，以结算页为准；截图中的 ¥528 / 3 年是 2核4GB / 70GB SSD 的另一款套餐。</p>
+          </div>
+
+          <fieldset class="choice-fieldset">
+            <div class="choice-grid">
+              <label class="option-card">
+                <input type="radio" name="database" value="managed">
+                <span class="option-body">
+                  <span class="option-top">
+                    <span class="option-name-wrap">
+                      <span class="option-name">独立轻量数据库</span>
+                      <span class="badge-rec">推荐</span>
+                    </span>
+                    <span class="radio-dot" aria-hidden="true"></span>
+                  </span>
+                  <span class="option-meta">2核4GB 应用主机 + 腾讯云托管 MySQL 实例，计算与存储解耦，含自动备份与故障恢复。</span>
+                  <span class="option-price"><span id="managed-option-cost">主机首期 + 数据库首年 ¥704</span></span>
+                </span>
+              </label>
+
+              <label class="option-card">
+                <input type="radio" name="database" value="self" checked>
+                <span class="option-body">
+                  <span class="option-top">
+                    <span class="option-name-wrap">
+                      <span class="option-name">应用主机同机自建</span>
+                    </span>
+                    <span class="radio-dot" aria-hidden="true"></span>
+                  </span>
+                  <span class="option-meta">2核4GB / 60GB SSD 主机，在同机内部署应用与 MySQL；自行维护备份、监控与版本升级。</span>
+                  <span class="option-price"><span id="self-option-cost">主机首年 ¥188（个人专享活动）</span></span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="sub-box" id="db-size-wrap">
+            <label for="db-size">选择独立轻量数据库实例规格</label>
+            <select class="select-input" id="db-size">
+              <option value="516">MySQL 1核 1GB 内存 / 40GB SSD 存储 · ¥516 / 年（常规规模够用）</option>
+              <option value="1175">MySQL 1核 2GB 内存 / 80GB SSD 存储 · ¥1,175 / 年（更高并发与索引缓存）</option>
+            </select>
+          </div>
+
+          <div class="sub-box" id="db-capacity-box">
+            <strong>套餐磁盘与 MySQL 容量估算</strong>
+            <p class="panel-desc" id="server-disk-note">同机方案：2核4GB / 60GB SSD / 5M 带宽 / 每月 500GB 流量；系统、应用与 MySQL 共用 60GB 系统盘。</p>
+            <p class="panel-desc" id="mysql-estimate">按 3 万份体检 + 3 万份问卷，结构化字段、索引及摘要约占 MySQL 1.1～3.9GB / 年。</p>
+            <p class="panel-desc" id="pdf-storage-note">原版 PDF 约 96GB / 年，放 COS；不要存入 MySQL 或占用 60GB 主机系统盘。</p>
+            <p class="panel-desc">体检每份按 25～100KB、问卷每份按 10～30KB 估算。60GB 系统盘建议给系统及应用预留约 15GB、日志/临时/恢复空间预留约 10GB，余约 35GB 供 MySQL 与增长使用；数据库还需做站外备份，费用未计入。此处是容量规划假设，不是实测值。</p>
+            <p class="panel-desc">4GB 内存同机运行时，可先把 MySQL 内存占用控制在约 0.8～1.2GB，观察应用进程和批量导入峰值后再调参数；批量 MinerU 仍在本地电脑运行。</p>
+          </div>
+        </section>
+
+        <!-- Step 2: Structured Upstream & PDF Parsing -->
+        <section class="panel" aria-labelledby="step2-title">
+          <div class="panel-head">
+            <div>
+              <span class="step-badge">模块 02</span>
+              <h2 class="panel-title" id="step2-title">上游数据接入与 PDF 解析方案</h2>
+              <p class="panel-desc">若医院或问卷平台可直接推送结构化结果，对应报告无需重复做 PDF 解析。</p>
+            </div>
+          </div>
+
+          <div class="sub-heading"><span>1. 上游是否直供结构化字段？</span></div>
+          <div class="check-list">
+            <label class="check-item">
+              <input id="exam-structured" type="checkbox">
+              <span class="check-content">
+                <span class="check-title-row">
+                  <strong>医院提供体检结构化数据接口</strong>
+                  <span class="check-badge" id="exam-save-badge">可减免 48 万页</span>
+                </span>
+                <small>直接入库指标与小结字段，体检原版 PDF 仅归档至 COS 备查、不再解析</small>
+              </span>
+            </label>
+
+            <label class="check-item">
+              <input id="question-structured" type="checkbox">
+              <span class="check-content">
+                <span class="check-title-row">
+                  <strong>问卷系统提供结构化答卷字段</strong>
+                  <span class="check-badge" id="question-save-badge">可减免 6 万页</span>
+                </span>
+                <small>直接接收答卷明细与评估结果，问卷 PDF 无需再过解析引擎</small>
+              </span>
+            </label>
+          </div>
+          <p class="helper-note" id="structured-note">当前两类报告均需通过 PDF 解析提取数据；医院/问卷接口开发对接费用不在本云资源报价单内。</p>
+
+          <div class="sub-divider"></div>
+
+          <div id="parse-choice-group">
+            <div class="sub-heading"><span>2. 剩余待解析 PDF 处理方式</span></div>
+            <fieldset class="choice-fieldset">
+              <div class="choice-grid">
+                <label class="option-card">
+                  <input type="radio" name="parse" value="local" checked>
+                  <span class="option-body">
+                    <span class="option-top">
+                      <span class="option-name-wrap">
+                        <span class="option-name">本地电脑解析</span>
+                        <span class="badge-rec">零云成本</span>
+                      </span>
+                      <span class="radio-dot" aria-hidden="true"></span>
+                    </span>
+                    <span class="option-meta">电子版 PDF 直接提取文本；扫描或复杂版式由本地工作站运行 MinerU。</span>
+                    <span class="option-price"><span>云解析 API 费 ¥0</span></span>
+                  </span>
+                </label>
+
+                <label class="option-card">
+                  <input type="radio" name="parse" value="hybrid">
+                  <span class="option-body">
+                    <span class="option-top">
+                      <span class="option-name-wrap">
+                        <span class="option-name">本地 + 云 API 混合</span>
+                      </span>
+                      <span class="radio-dot" aria-hidden="true"></span>
+                    </span>
+                    <span class="option-meta">常规电子 PDF 本地秒提，仅将模糊扫描件或疑难表格按比例转发给腾讯云。</span>
+                    <span class="option-price"><span id="hybrid-option-cost">按分流比例组合资源包</span></span>
+                  </span>
+                </label>
+
+                <label class="option-card option-wide">
+                  <input type="radio" name="parse" value="cloud">
+                  <span class="option-body">
+                    <span class="option-top">
+                      <span class="option-name-wrap">
+                        <span class="option-name">100% 腾讯云多模态文档解析 API</span>
+                      </span>
+                      <span class="radio-dot" aria-hidden="true"></span>
+                    </span>
+                    <span class="option-meta">完全不占用本地办公电脑算力，全部报告调用云端大模型文档解析服务，按最优资源包采购。</span>
+                    <span class="option-price"><span id="cloud-option-cost">当前规模约 ¥27,400 / 首年</span></span>
+                  </span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="sub-box" id="share-wrap" hidden>
+              <div class="slider-head">
+                <label for="api-share">分流至腾讯云 API 的疑难页比例</label>
+                <output class="slider-val" id="share-output" for="api-share">10%（5.4 万页）</output>
+              </div>
+              <input id="api-share" type="range" min="1" max="99" step="1" value="10">
+              <div class="quick-chips">
+                <span>快捷设定比例：</span>
+                <div class="chip-group" role="group" aria-label="云解析比例快捷选择">
+                  <button class="pct-chip" type="button" data-pct="5">5%</button>
+                  <button class="pct-chip active" type="button" data-pct="10">10%</button>
+                  <button class="pct-chip" type="button" data-pct="20">20%</button>
+                  <button class="pct-chip" type="button" data-pct="30">30%</button>
+                  <button class="pct-chip" type="button" data-pct="50">50%</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pack-plan-box" id="pack-plan-box" hidden></div>
+          </div>
+
+          <div class="zero-parse-banner" id="no-parse" hidden>
+            <strong>当前无需采购任何 PDF 解析资源</strong>
+            <p>医院体检与健康问卷均已勾选上游结构化直连，PDF 解析 API 预算自动归零。</p>
+          </div>
+        </section>
+
+        <!-- Step 3: Storage Disaster Recovery & Domain Options -->
+        <section class="panel" aria-labelledby="step3-title">
+          <div class="panel-head">
+            <div>
+              <span class="step-badge">模块 03</span>
+              <h2 class="panel-title" id="step3-title">对象存储容灾与域名配置</h2>
+              <p class="panel-desc">原版 PDF 统一存入腾讯云 COS 私有存储桶，可根据合规要求与现有资产增减选配项。</p>
+            </div>
+          </div>
+
+          <div class="check-list">
+            <label class="check-item">
+              <input id="enable-backup" type="checkbox" checked>
+              <span class="check-content">
+                <span class="check-title-row">
+                  <strong>启用 COS 跨地域自动复制容灾（双份原件存储）</strong>
+                  <span class="check-badge" id="backup-cost-badge">+¥116 / 首年</span>
+                </span>
+                <small>主地域写入后自动同步至异地备桶，防范单地域故障；关闭后仅保留单地域标准存储并自备冷备</small>
+              </span>
+            </label>
+
+            <label class="check-item">
+              <input id="own-domain" type="checkbox">
+              <span class="check-content">
+                <span class="check-title-row">
+                  <strong>已有可用备案域名（免新购 .com 域名）</strong>
+                  <span class="check-badge">立减 ¥90 / 年</span>
+                </span>
+                <small>使用单位现有已备案域名添加二级子域名解析即可，无需额外新购一级域名</small>
+              </span>
+            </label>
+          </div>
+        </section>
+
+        <!-- Step 4: Fine-grained Workload Parameters -->
+        <details class="params-details" id="assumptions">
+          <summary>
+            <div class="summary-left">
+              <span class="summary-title">模块 04 · 调整业务规模与文件大小参数</span>
+              <span class="summary-sub">微调年报告份数、平均页数、单份 PDF 体积与年度公网查阅流量</span>
+            </div>
+            <span class="summary-chevron" aria-hidden="true">▾</span>
+          </summary>
+          <div class="params-body">
+            <div class="params-toolbar">
+              <button class="btn-reset" id="reset-params-btn" type="button">恢复默认测算值</button>
+            </div>
+            <div class="params-grid">
+              <div class="field-group">
+                <label for="exam-count">体检报告数量</label>
+                <div class="input-wrap">
+                  <input id="exam-count" type="number" min="0" max="500000" step="1000" inputmode="numeric" value="30000">
+                  <span class="input-unit">份/年</span>
+                </div>
+              </div>
+              <div class="field-group">
+                <label for="exam-pages">每份体检报告平均页数</label>
+                <div class="input-wrap">
+                  <input id="exam-pages" type="number" min="1" max="200" step="1" inputmode="numeric" value="16">
+                  <span class="input-unit">页/份</span>
+                </div>
+              </div>
+              <div class="field-group">
+                <label for="exam-mb">每份体检 PDF 平均大小</label>
+                <div class="input-wrap">
+                  <input id="exam-mb" type="number" min="0" max="200" step="0.1" inputmode="decimal" value="2.2">
+                  <span class="input-unit">MB</span>
+                </div>
+              </div>
+              <div class="field-group">
+                <label for="question-count">健康问卷报告数量</label>
+                <div class="input-wrap">
+                  <input id="question-count" type="number" min="0" max="500000" step="1000" inputmode="numeric" value="30000">
+                  <span class="input-unit">份/年</span>
+                </div>
+              </div>
+              <div class="field-group">
+                <label for="question-pages">每份问卷报告平均页数</label>
+                <div class="input-wrap">
+                  <input id="question-pages" type="number" min="1" max="200" step="1" inputmode="numeric" value="2">
+                  <span class="input-unit">页/份</span>
+                </div>
+              </div>
+              <div class="field-group">
+                <label for="question-mb">每份问卷 PDF 平均大小</label>
+                <div class="input-wrap">
+                  <input id="question-mb" type="number" min="0" max="200" step="0.1" inputmode="decimal" value="1">
+                  <span class="input-unit">MB</span>
+                </div>
+              </div>
+              <div class="field-group">
+                <label for="download-gb">全年 PDF 公网调阅下载流量</label>
+                <div class="input-wrap">
+                  <input id="download-gb" type="number" min="0" max="50000" step="10" inputmode="numeric" value="100">
+                  <span class="input-unit">GB/年</span>
+                </div>
+              </div>
+            </div>
+            <p class="helper-note">
+              说明：体检页数与体积依据样本实测。若上游直供结构化数据且不再生成/归档对应 PDF，可将对应 PDF 大小设为 0 MB。COS 存储费用按全年报告匀速入库计算首年平均容量。
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <!-- Right: Formal Itemized Quotation Sheet -->
+      <aside class="quote-sheet" id="quote-sheet" aria-labelledby="receipt-title">
+        <div class="sheet-head">
+          <div class="sheet-head-top">
+            <h2 id="receipt-title">首期云资源费用明细表</h2>
+            <span class="currency-tag" id="sheet-price-basis">服务器活动价 · RMB</span>
+          </div>
+          <p id="sheet-subtitle">标准托管架构 · 腾讯云中国内地地域</p>
+        </div>
+
+        <!-- Cost Structure Visual Bar -->
+        <div class="cost-bar-wrap" aria-label="费用构成占比">
+          <div class="cost-bar-track">
+            <div class="cost-seg seg-compute" id="seg-compute" style="width: 78%"></div>
+            <div class="cost-seg seg-storage" id="seg-storage" style="width: 16%"></div>
+            <div class="cost-seg seg-domain" id="seg-domain" style="width: 6%"></div>
+            <div class="cost-seg seg-api" id="seg-api" style="width: 0%"></div>
+          </div>
+          <div class="cost-legend">
+            <span class="legend-item"><i class="legend-dot seg-compute"></i>计算与数据库 <strong id="pct-compute">78%</strong></span>
+            <span class="legend-item"><i class="legend-dot seg-storage"></i>存储与流量 <strong id="pct-storage">16%</strong></span>
+            <span class="legend-item"><i class="legend-dot seg-domain"></i>域名 <strong id="pct-domain">6%</strong></span>
+            <span class="legend-item"><i class="legend-dot seg-api"></i>解析 API <strong id="pct-api">0%</strong></span>
+          </div>
+        </div>
+
+        <table class="quote-table">
+          <thead>
+            <tr>
+              <th>资源分项与规格说明</th>
+              <th>首期小计</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <span class="item-name">1. 腾讯云轻量应用服务器</span>
+                <span class="item-spec" id="spec-server">2核 4GB / 60GB SSD / 5M · 个人首单活动 ¥188 / 年</span>
+              </td>
+              <td class="item-amount" id="row-server">¥188</td>
+            </tr>
+            <tr id="tr-database" class="row-muted">
+              <td>
+                <span class="item-name">2. MySQL 数据库服务</span>
+                <span class="item-spec" id="spec-database">与应用主机同机自建维护 · 无需单独采购实例</span>
+              </td>
+              <td class="item-amount" id="row-database">¥0</td>
+            </tr>
+            <tr id="tr-storage">
+              <td>
+                <span class="item-name">3. COS 对象存储空间</span>
+                <span class="item-spec" id="spec-storage">年末双份共 192 GB，首年均摊 96 GB × ¥0.118/GB/月</span>
+              </td>
+              <td class="item-amount" id="row-storage">¥136</td>
+            </tr>
+            <tr id="tr-copy">
+              <td>
+                <span class="item-name">4. COS 跨地域容灾复制</span>
+                <span class="item-spec" id="spec-copy">全年 96 GB 新增原件跨地域同步 × ¥0.50/GB</span>
+              </td>
+              <td class="item-amount" id="row-copy">¥48</td>
+            </tr>
+            <tr id="tr-download">
+              <td>
+                <span class="item-name">5. COS 公网调阅下载流量</span>
+                <span class="item-spec" id="spec-download">预估全年 100 GB 报告在线查阅 × ¥0.50/GB</span>
+              </td>
+              <td class="item-amount" id="row-download">¥50</td>
+            </tr>
+            <tr id="tr-domain">
+              <td>
+                <span class="item-name">6. 域名与 HTTPS 证书</span>
+                <span class="item-spec" id="spec-domain">.com 域名首年注册 + 免费 DV SSL 证书</span>
+              </td>
+              <td class="item-amount" id="row-domain">¥90</td>
+            </tr>
+            <tr id="tr-api" class="row-muted">
+              <td>
+                <span class="item-name">7. 腾讯云多模态文档解析 API</span>
+                <span class="item-spec" id="spec-api">本地电脑处理 PDF，无需采购云解析资源包</span>
+              </td>
+              <td class="item-amount" id="row-api">¥0</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="sheet-total-box">
+          <div class="total-primary-row">
+            <span class="lbl">预计首期采购合计</span>
+            <strong class="val" id="receipt-total">¥512</strong>
+          </div>
+          <div class="total-secondary-row">
+            <span id="year2-note">后续年度保守估算（含存量 PDF 累加存储）</span>
+            <strong id="receipt-year2">¥1,259 / 年</strong>
+          </div>
+        </div>
+
+        <div class="sheet-explain" id="bill-explanation">
+          本地电脑处理 PDF，不产生云解析 API 费用；云端应用主机专注业务服务，不承担批量 MinerU 推理负载。
+        </div>
+
+        <div class="sheet-actions">
+          <button class="btn-action" id="copy-summary" type="button">复制规范报价文本</button>
+          <button class="btn-action primary" id="print-sheet" type="button">打印 / 导出 PDF</button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Section: 4-Scheme Comparison Matrix -->
+    <section class="section-block" id="scheme-compare" aria-labelledby="compare-title">
+      <div class="section-header">
+        <h2 id="compare-title">四大典型方案横向对比</h2>
+        <p id="compare-subtitle">基于当前填写的报告份数、容灾与域名设置动态重算，点击任一方案可直接带入上方明细表。</p>
+      </div>
+
+      <div class="scheme-grid">
+        <article class="scheme-card current" data-card-preset="economy">
+          <div class="scheme-top">
+            <h3>方案 A · 同机自维版</h3>
+          </div>
+          <div class="scheme-price" id="cmp-economy">¥512<span>/ 首期</span></div>
+          <div class="scheme-unit" id="cmp-economy-unit">后续年约 ¥1,259 · 单份 ¥0.009</div>
+          <ul class="scheme-specs">
+            <li><span>服务器</span><strong>2核 4GB / 60GB SSD 主机</strong></li>
+            <li><span>数据库</span><strong>同机自建 MySQL</strong></li>
+            <li><span>PDF 解析</span><strong>100% 本地解析</strong></li>
+            <li><span>适用场景</span><strong>预算极简、有专人运维</strong></li>
+          </ul>
+          <button class="scheme-apply-btn" type="button" data-apply-preset="economy">当前已选方案</button>
+        </article>
+
+        <article class="scheme-card" data-card-preset="recommended">
+          <div class="scheme-top">
+            <h3>方案 B · 标准托管版</h3>
+            <span class="badge-rec">首选推荐</span>
+          </div>
+          <div class="scheme-price" id="cmp-recommended">¥1,028<span>/ 首期</span></div>
+          <div class="scheme-unit" id="cmp-recommended-unit">次年约 ¥1,775 · 单份 ¥0.025</div>
+          <ul class="scheme-specs">
+            <li><span>服务器</span><strong>2核 4GB 主机</strong></li>
+            <li><span>数据库</span><strong>独立托管 MySQL</strong></li>
+            <li><span>PDF 解析</span><strong>100% 本地解析</strong></li>
+            <li><span>适用场景</span><strong>稳健生产、高性价比</strong></li>
+          </ul>
+          <button class="scheme-apply-btn" type="button" data-apply-preset="recommended">选用此方案</button>
+        </article>
+
+        <article class="scheme-card" data-card-preset="hybrid10">
+          <div class="scheme-top">
+            <h3>方案 C · 混合解析版</h3>
+          </div>
+          <div class="scheme-price" id="cmp-hybrid10">¥4,238<span>/ 首期</span></div>
+          <div class="scheme-unit" id="cmp-hybrid10-unit">次年约 ¥5,055 · 单份 ¥0.079</div>
+          <ul class="scheme-specs">
+            <li><span>服务器</span><strong>2核 4GB 主机</strong></li>
+            <li><span>数据库</span><strong>独立托管 MySQL</strong></li>
+            <li><span>PDF 解析</span><strong>90% 本地 + 10% 云端</strong></li>
+            <li><span>适用场景</span><strong>含少量模糊扫描疑难件</strong></li>
+          </ul>
+          <button class="scheme-apply-btn" type="button" data-apply-preset="hybrid10">选用此方案</button>
+        </article>
+
+        <article class="scheme-card" data-card-preset="cloud100">
+          <div class="scheme-top">
+            <h3>方案 D · 全量云解析版</h3>
+          </div>
+          <div class="scheme-price" id="cmp-cloud100">¥28,428<span>/ 首期</span></div>
+          <div class="scheme-unit" id="cmp-cloud100-unit">次年约 ¥29,175 · 单份 ¥0.482</div>
+          <ul class="scheme-specs">
+            <li><span>服务器</span><strong>2核 4GB 主机</strong></li>
+            <li><span>数据库</span><strong>独立托管 MySQL</strong></li>
+            <li><span>PDF 解析</span><strong>100% 腾讯云 API</strong></li>
+            <li><span>适用场景</span><strong>无本地算力、全自动托管</strong></li>
+          </ul>
+          <button class="scheme-apply-btn" type="button" data-apply-preset="cloud100">选用此方案</button>
+        </article>
+      </div>
+    </section>
+
+    <!-- Section: Architecture & Governance -->
+    <section class="section-block" aria-labelledby="flow-title">
+      <div class="section-header">
+        <h2 id="flow-title">报告数据流转与安全合规路径</h2>
+          <p>原版 PDF 全量留存用于医学核验与溯源，结构化字段支撑检索、统计与随访预警。</p>
+      </div>
+
+      <div class="flow-grid">
+        <div class="flow-card">
+          <span class="flow-step">阶段 01</span>
+          <strong>数据分流接入</strong>
+          <p>上游结构化字段经校验直接入库；原始体检与问卷 PDF 上传至腾讯云 COS 私有读写存储桶。</p>
+        </div>
+        <div class="flow-card">
+          <span class="flow-step">阶段 02</span>
+          <strong>异地容灾与备份</strong>
+          <p>COS 原件通过跨地域复制同步至异地备桶；MySQL 定期备份到服务器之外，并验证恢复。使用独立托管数据库时可配合其自动备份能力。</p>
+        </div>
+        <div class="flow-card">
+          <span class="flow-step">阶段 03</span>
+          <strong>按需分级解析</strong>
+          <p>仅无结构化来源的 PDF 进入解析队列：常规电子件本地提取，疑难件调用 MinerU 或云 API。</p>
+        </div>
+        <div class="flow-card">
+          <span class="flow-step">阶段 04</span>
+          <strong>鉴权安全调阅</strong>
+          <p>业务端登录鉴权后按权限调阅报告，原版 PDF 采用 COS 临时签名短链访问，防止越权外泄。</p>
+        </div>
+      </div>
+
+      <div class="governance-alert">
+        <strong>质量核验与预算边界提示：</strong>无论指标数据来自医院 LIS/体检接口、问卷系统直推还是 PDF 解析提取，上线初期均须建立“人员身份匹配、指标单位换算、参考区间版本及异常值人工抽检”机制。本报价单仅统计<strong>腾讯云基础设施与解析 API 资源采购费</strong>。
+      </div>
+    </section>
+
+    <!-- Section: Pricing Basis & Exclusions -->
+    <section class="section-block" id="method" aria-labelledby="method-title">
+      <div class="section-header">
+        <h2 id="method-title">计费依据与报价边界声明</h2>
+        <p>服务器可切换活动首购价与常规年付价；数据库、COS 与解析费用按页面所列公开价测算，最终以下单结算页为准。</p>
+      </div>
+
+      <div class="basis-grid">
+        <div class="basis-card">
+          <h3>单价标准与测算公式</h3>
+          <ul class="basis-list">
+            <li><strong>轻量应用服务器：</strong>两种数据库方案均采用 2核 4GB / 60GB SSD / 5M 带宽 / 每月 500GB 流量。活动首购按个人专享 ¥188/年测算，常规年付按 ¥663/年测算。截图另有 2核 4GB / 70GB SSD / 6M 的 ¥528/3年套餐，属于不同购买周期，未混入本页的一年预算。活动价格需符合资格且以结算页为准；后续年度按常规年付价保守估算。</li>
+            <li><strong>MySQL 容量：</strong>按每份体检 25～100KB、每份问卷 10～30KB 的结构化字段、索引及摘要估算，默认 3 万份体检 + 3 万份问卷约为 1.1～3.9GB/年。PDF 与页图统一存 COS，不存 MySQL；60GB 系统盘还需预留操作系统、应用、日志、临时文件与备份空间。这是规划假设，实际容量需用样本导入实测。</li>
+            <li><strong>轻量数据库 MySQL：</strong>1核 1GB / 40GB SSD 为 ¥516/年；1核 2GB / 80GB SSD 为 ¥1,175/年。</li>
+            <li><strong>对象存储 COS：</strong>标准存储按 ¥0.118/GB/月计费。假设全年报告匀速上传，首年单桶平均占用为年末容量的 50%（开启双地域备份时主备两桶首年平均占用合计等于单份年末容量）；<strong>次年续费已计入首年存量全年驻留 + 次年新增均摊（即首年存储费的 3 倍）</strong>。跨地域复制流量与公网下行流量均按 ¥0.50/GB 测算。</li>
+            <li><strong>多模态文档解析 API：</strong>采用官方预付费资源包阶梯价（1千页 ¥70、1万页 ¥600、10万页 ¥5,000、100万页 ¥40,000）动态规划求解最低采购组合；首年自动扣减新开通赠送的 1,000 页免费额度，次年续费按全量页数测算。</li>
+          </ul>
+          <div class="source-links" aria-label="腾讯云官方价格文档">
+            <a class="source-pill" href="https://cloud.tencent.com/act/pro/lhsale" target="_blank" rel="noopener noreferrer">轻量服务器活动价 ↗</a>
+            <a class="source-pill" href="https://cloud.tencent.com/document/product/1207/73452/" target="_blank" rel="noopener noreferrer">轻量服务器定价 ↗</a>
+            <a class="source-pill" href="https://cloud.tencent.com/document/product/1207/102433" target="_blank" rel="noopener noreferrer">云硬盘扩容说明 ↗</a>
+            <a class="source-pill" href="https://cloud.tencent.com/product/lighthousedb" target="_blank" rel="noopener noreferrer">轻量数据库定价 ↗</a>
+            <a class="source-pill" href="https://buy.cloud.tencent.com/price/cos" target="_blank" rel="noopener noreferrer">对象存储 COS 定价 ↗</a>
+            <a class="source-pill" href="https://cloud.tencent.com/document/product/866/17619" target="_blank" rel="noopener noreferrer">文档解析 API 计费 ↗</a>
+            <a class="source-pill" href="https://cloud.tencent.com/document/api/866/35945" target="_blank" rel="noopener noreferrer">解析免费额度说明 ↗</a>
+            <a class="source-pill" href="https://buy.cloud.tencent.com/domain/price?type=renew" target="_blank" rel="noopener noreferrer">域名注册与续费 ↗</a>
+          </div>
+        </div>
+
+        <div class="basis-card">
+          <h3>本报价单不包含项（边界说明）</h3>
+          <div class="exclusion-tags">
+            <div class="exclusion-item"><strong>软件研发与接口对接：</strong>不含医院体检系统/问卷平台接口改造、字段映射开发及联调人工费。</div>
+            <div class="exclusion-item"><strong>医学人工审校：</strong>不含历史纸质扫描件人工录入、异常指标复核及结构化质检人力成本。</div>
+            <div class="exclusion-item"><strong>同机 MySQL 维护：</strong>不含数据库站外备份、恢复演练及后续新增数据盘费用；这些资源应在正式采购时另行确认。</div>
+            <div class="exclusion-item"><strong>增值云安全与通信：</strong>不含短信验证码资源包、企业级 OV/EV 付费证书、WAF 防火墙及三级等保测评费用。</div>
+            <div class="exclusion-item"><strong>微额请求与促销浮动：</strong>未计入 COS 读写请求次数费（常规规模约数元至数十元/年）及大促代金券折扣，最终以腾讯云实付订单为准。</div>
+          </div>
+        </div>
+      </div>
+
+      <p class="foot-note">晋城矿区健康数据平台 · 云资源预算测算单（参考基准日期：2026-12-03）</p>
+
+      <!-- Print-only Sign-off -->
+      <div class="print-signoff">
+        <div>制表 / 技术测算：____________________</div>
+        <div>业务部门复核：____________________</div>
+        <div>审批确认及日期：____________________</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Sticky Summary Bar -->
+  <div class="mobile-bar" aria-label="移动端费用汇总栏">
+    <div class="mobile-bar-price">
+      <small>预计首年合计</small>
+      <strong id="mobile-total">¥512</strong>
+    </div>
+    <div class="mobile-bar-btns">
+      <a class="btn-action" href="#quote-sheet">看明细</a>
+      <button class="btn-action primary" id="mobile-copy-btn" type="button">复制报价</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const nf0 = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 0 });
+      const money = (n) => '¥' + nf0.format(Math.round(n));
+      const amount = (n) => nf0.format(Math.round(n));
+      const compact = (n, unit) => {
+        if (n >= 10000) {
+          const v = Number((n / 10000).toFixed(1));
+          return `${v} 万${unit}`;
+        }
+        return `${amount(n)} ${unit}`;
+      };
+      const unitCostFmt = (n) => {
+        if (!Number.isFinite(n) || n <= 0) return '¥0 / 份';
+        return n < 0.1 ? `¥${n.toFixed(3)} / 份` : `¥${n.toFixed(2)} / 份`;
+      };
+
+      const DEFAULTS = {
+        examCount: 30000,
+        examPages: 16,
+        examMb: 2.2,
+        questionCount: 30000,
+        questionPages: 2,
+        questionMb: 1,
+        downloadGb: 100
+      };
+
+      const clampInput = (id, fallback, low, high) => {
+        const raw = $(id).value;
+        if (raw === '') return fallback;
+        const n = Number(raw);
+        return Number.isFinite(n) ? Math.min(high, Math.max(low, n)) : fallback;
+      };
+
+      // Resource packs in 1,000-page units: [units, price, label]
+      const PACKS = [
+        { units: 1, price: 70, label: '1千页包' },
+        { units: 10, price: 600, label: '1万页包' },
+        { units: 100, price: 5000, label: '10万页包' },
+        { units: 1000, price: 40000, label: '100万页包' }
+      ];
+
+      function solveResourcePacks(rawPages, hasFreeQuota) {
+        const freeUsed = hasFreeQuota ? Math.min(rawPages, 1000) : 0;
+        const billablePages = Math.max(0, rawPages - freeUsed);
+        const units = Math.ceil(billablePages / 1000);
+        if (units <= 0) {
+          return { cost: 0, freeUsed, billablePages: 0, coveredPages: freeUsed, planText: '', items: [] };
+        }
+        const limit = units + 1000;
+        const dp = new Float64Array(limit + 1);
+        const packCount = new Int32Array(limit + 1);
+        const prevPack = new Int32Array(limit + 1);
+        dp.fill(Infinity);
+        prevPack.fill(-1);
+        dp[0] = 0;
+
+        for (let i = 1; i <= limit; i++) {
+          for (let p = 0; p < PACKS.length; p++) {
+            const { units: u, price } = PACKS[p];
+            if (i >= u) {
+              const candCost = dp[i - u] + price;
+              const candCnt = packCount[i - u] + 1;
+              if (candCost < dp[i] || (candCost === dp[i] && candCnt < packCount[i])) {
+                dp[i] = candCost;
+                packCount[i] = candCnt;
+                prevPack[i] = p;
+              }
+            }
+          }
+        }
+
+        let bestUnits = units;
+        for (let i = units + 1; i <= limit; i++) {
+          if (dp[i] < dp[bestUnits] || (dp[i] === dp[bestUnits] && i > bestUnits)) {
+            bestUnits = i;
+          }
+        }
+
+        const counts = [0, 0, 0, 0];
+        let cur = bestUnits;
+        while (cur > 0 && prevPack[cur] !== -1) {
+          const p = prevPack[cur];
+          counts[p]++;
+          cur -= PACKS[p].units;
+        }
+
+        const items = [];
+        for (let p = PACKS.length - 1; p >= 0; p--) {
+          if (counts[p] > 0) {
+            items.push(`${PACKS[p].label} × ${counts[p]}`);
+          }
+        }
+
+        return {
+          cost: dp[bestUnits],
+          freeUsed,
+          billablePages,
+          coveredPages: bestUnits * 1000 + freeUsed,
+          planText: items.join(' + '),
+          items
+        };
+      }
+
+      function selectedRadio(name) {
+        return document.querySelector(`input[name="${name}"]:checked`).value;
+      }
+
+      function setRadio(name, val) {
+        const target = document.querySelector(`input[name="${name}"][value="${val}"]`);
+        if (target) target.checked = true;
+      }
+
+      function computeScenario({
+        database,
+        priceMode,
+        managedDbPrice,
+        parseMode,
+        apiSharePct,
+        pages,
+        originalGb,
+        downloadGb,
+        enableBackup,
+        ownDomain
+      }) {
+        const server = priceMode === 'promo' ? 188 : 663;
+        const serverRenewal = 663;
+        const db = database === 'managed' ? managedDbPrice : 0;
+
+        // Year 1 average COS stored GB:
+        // Single region linear upload -> 0.5 * originalGb; Dual region -> 1.0 * originalGb
+        const avgGbYear1 = enableBackup ? originalGb : originalGb * 0.5;
+        // Year 2 average COS stored GB (Year 1 full stock + Year 2 linear upload -> 3x Year 1 average)
+        const avgGbYear2 = avgGbYear1 * 3;
+
+        const storageY1 = Math.round(avgGbYear1 * 0.118 * 12);
+        const storageY2 = Math.round(avgGbYear2 * 0.118 * 12);
+
+        const replication = enableBackup ? Math.round(originalGb * 0.5) : 0;
+        const download = Math.round(downloadGb * 0.5);
+        const domain = ownDomain ? 0 : 90;
+
+        const effectiveShare = pages === 0 ? 0 : parseMode === 'cloud' ? 100 : parseMode === 'hybrid' ? apiSharePct : 0;
+        const apiPages = Math.round(pages * effectiveShare / 100);
+
+        const packY1 = solveResourcePacks(apiPages, true);
+        const packY2 = solveResourcePacks(apiPages, false);
+
+        const apiY1 = Math.round(packY1.cost);
+        const apiY2 = Math.round(packY2.cost);
+
+        // Sum rounded line items so the quotation table always adds up with zero discrepancy
+        const totalY1 = server + db + storageY1 + replication + download + domain + apiY1;
+        const totalY2 = serverRenewal + db + storageY2 + replication + download + domain + apiY2;
+
+        return {
+          server,
+          serverRenewal,
+          db,
+          avgGbYear1,
+          storageY1,
+          storageY2,
+          replication,
+          download,
+          domain,
+          effectiveShare,
+          apiPages,
+          packY1,
+          packY2,
+          apiY1,
+          apiY2,
+          totalY1,
+          totalY2
+        };
+      }
+
+      function detectActivePreset(database, parseMode, apiSharePct, examStructured, questionStructured) {
+        if (examStructured || questionStructured) return null;
+        if (database === 'self' && parseMode === 'local') return 'economy';
+        if (database === 'managed' && parseMode === 'local') return 'recommended';
+        if (database === 'managed' && parseMode === 'hybrid' && apiSharePct === 10) return 'hybrid10';
+        if (database === 'managed' && parseMode === 'cloud') return 'cloud100';
+        return null;
+      }
+
+      let currentSummary = '';
+
+      function render() {
+        const examCount = clampInput('exam-count', DEFAULTS.examCount, 0, 500000);
+        const examPages = clampInput('exam-pages', DEFAULTS.examPages, 1, 200);
+        const examMb = clampInput('exam-mb', DEFAULTS.examMb, 0, 200);
+        const questionCount = clampInput('question-count', DEFAULTS.questionCount, 0, 500000);
+        const questionPages = clampInput('question-pages', DEFAULTS.questionPages, 1, 200);
+        const questionMb = clampInput('question-mb', DEFAULTS.questionMb, 0, 200);
+        const downloadGb = clampInput('download-gb', DEFAULTS.downloadGb, 0, 50000);
+
+        const database = selectedRadio('database');
+        const priceMode = $('server-pricing').value;
+        const parseMode = selectedRadio('parse');
+        const managedDbPrice = Number($('db-size').value);
+        const apiShareInput = Number($('api-share').value);
+        const examStructured = $('exam-structured').checked;
+        const questionStructured = $('question-structured').checked;
+        const enableBackup = $('enable-backup').checked;
+        const ownDomain = $('own-domain').checked;
+
+        const documents = examCount + questionCount;
+        const rawExamPages = examCount * examPages;
+        const rawQuestionPages = questionCount * questionPages;
+        const savedPages = (examStructured ? rawExamPages : 0) + (questionStructured ? rawQuestionPages : 0);
+        const pages = (examStructured ? 0 : rawExamPages) + (questionStructured ? 0 : rawQuestionPages);
+        const originalGb = (examCount * examMb + questionCount * questionMb) / 1000;
+        // Capacity planning assumption in KB per report: structured rows, indexes and short text only.
+        const mysqlLowGb = (examCount * 25 + questionCount * 10) / 1000000;
+        const mysqlHighGb = (examCount * 100 + questionCount * 30) / 1000000;
+        const endOfYearStoredGb = enableBackup ? originalGb * 2 : originalGb;
+
+        const cur = computeScenario({
+          database,
+          priceMode,
+          managedDbPrice,
+          parseMode,
+          apiSharePct: apiShareInput,
+          pages,
+          originalGb,
+          downloadGb,
+          enableBackup,
+          ownDomain
+        });
+
+        // Update UI visibility states
+        $('db-size-wrap').hidden = database !== 'managed';
+        $('server-disk-note').textContent = database === 'self'
+          ? '同机方案：2核4GB / 60GB SSD / 5M 带宽 / 每月 500GB 流量；系统、应用与 MySQL 共用 60GB 系统盘。'
+          : `独立数据库方案：应用主机为 2核4GB / 60GB SSD / 5M 带宽 / 每月 500GB 流量；MySQL 单独使用 ${managedDbPrice === 1175 ? '80GB' : '40GB'} 数据库存储空间。`;
+        $('mysql-estimate').textContent = `按 ${amount(examCount)} 份体检 + ${amount(questionCount)} 份问卷，结构化字段、索引及摘要约占 MySQL ${mysqlLowGb.toFixed(1)}～${mysqlHighGb.toFixed(1)}GB / 年；实际应通过样本导入验证。`;
+        $('pdf-storage-note').textContent = `按当前每份 PDF 大小，原版文件约 ${amount(originalGb)}GB / 年，统一放 COS；不要把 PDF 或页图写入 MySQL${database === 'self' ? ' 或占用 60GB 主机系统盘' : ''}。`;
+        $('parse-choice-group').hidden = pages === 0;
+        $('no-parse').hidden = pages !== 0;
+        $('share-wrap').hidden = parseMode !== 'hybrid' || pages === 0;
+
+        // Badges on upstream checkboxes & storage switches
+        $('exam-save-badge').textContent = examStructured
+          ? `已减免 ${compact(rawExamPages, '页')}`
+          : `可减免 ${compact(rawExamPages, '页')}`;
+        $('question-save-badge').textContent = questionStructured
+          ? `已减免 ${compact(rawQuestionPages, '页')}`
+          : `可减免 ${compact(rawQuestionPages, '页')}`;
+
+        const backupDelta =
+          (Math.round(originalGb * 0.118 * 12) - Math.round(originalGb * 0.5 * 0.118 * 12)) +
+          Math.round(originalGb * 0.5);
+        $('backup-cost-badge').textContent = enableBackup
+          ? `已含 +${money(backupDelta)} / 首年`
+          : `开启约 +${money(backupDelta)} / 首年`;
+
+        // Option dynamic labels
+        $('managed-option-cost').textContent = priceMode === 'promo'
+          ? `主机首期 + 数据库首年 ${money(188 + managedDbPrice)}`
+          : `主机 + 数据库 ${money(663 + managedDbPrice)} / 年`;
+        $('self-option-cost').textContent = priceMode === 'promo'
+          ? '主机首年 ¥188（个人专享活动）'
+          : '主机 ¥663 / 年（省独立数据库费）';
+        $('quote-price-basis').textContent = priceMode === 'promo'
+          ? '报价口径：服务器活动首购价（需符合购买资格）'
+          : '报价口径：腾讯云中国内地公开刊例价（RMB）';
+        $('sheet-price-basis').textContent = priceMode === 'promo'
+          ? '服务器活动价 · RMB'
+          : '常规年付价 · RMB';
+        $('server-price-note').textContent = priceMode === 'promo'
+          ? '2核4GB / 60GB SSD ¥188 为个人专享首购价；截图中的 ¥528/3年是 2核4GB / 70GB SSD 的另一款套餐。本页两种方案都按 60GB 主机、12个月费用测算，后续年度按常规年价保守估计。'
+          : '采用常规年付85折，不依赖新用户或活动资格；可用来估算活动结束后的服务器成本。';
+        const fullCloudPack = solveResourcePacks(pages, true);
+        $('cloud-option-cost').textContent = `当前规模约 ${money(fullCloudPack.cost)} / 首年`;
+        const hybridPreviewPack = solveResourcePacks(Math.round(pages * apiShareInput / 100), true);
+        $('hybrid-option-cost').textContent = parseMode === 'hybrid'
+          ? `当前 ${apiShareInput}% 分流约 ${money(hybridPreviewPack.cost)} / 首年`
+          : '按分流比例组合资源包';
+
+        // Slider & Quick Percentage Chips
+        $('share-output').textContent = `${cur.effectiveShare}%（${compact(cur.apiPages, '页')}）`;
+        document.querySelectorAll('.pct-chip').forEach(btn => {
+          btn.classList.toggle('active', Number(btn.dataset.pct) === apiShareInput);
+        });
+
+        // Resource Pack Plan Callout
+        const showPackBox = pages > 0 && cur.effectiveShare > 0;
+        $('pack-plan-box').hidden = !showPackBox;
+        if (showPackBox) {
+          if (cur.packY1.cost === 0) {
+            $('pack-plan-box').innerHTML = `<strong>资源包测算：</strong>待上云解析 ${amount(cur.apiPages)} 页，处于首次开通赠送的 <strong>1,000 页免费额度</strong>内，首年解析费为 ¥0（次年续费约 ${money(cur.apiY2)}）。`;
+          } else {
+            $('pack-plan-box').innerHTML = `<strong>最优资源包采购清单：</strong>建议购买 <strong>${cur.packY1.planText}</strong>（共覆盖 ${amount(cur.packY1.coveredPages)} 页，含首年赠送 ${amount(cur.packY1.freeUsed)} 页免费额度），首年合计 <strong>${money(cur.apiY1)}</strong>。`;
+          }
+        }
+
+        // Structured source note
+        const structuredSources = [
+          examStructured && examCount > 0 ? '医院体检' : '',
+          questionStructured && questionCount > 0 ? '健康问卷' : ''
+        ].filter(Boolean);
+        $('structured-note').textContent = structuredSources.length
+          ? `${structuredSources.join('、')}已勾选结构化直连，减免 ${compact(savedPages, '页')} PDF 解析；原版 PDF 仍按填写体积计入 COS 归档存储（接口开发对接费未计入）。`
+          : '当前两类报告均需通过 PDF 解析提取数据；医院/问卷接口开发对接费用不在本云资源报价单内。';
+
+        // Hero & Top KPIs
+        const dbShort = database === 'managed' ? '独立数据库' : '同机 MySQL';
+        const parseShort = pages === 0
+          ? '上游结构化直连'
+          : parseMode === 'local'
+            ? '本地解析'
+            : parseMode === 'hybrid'
+              ? `${cur.effectiveShare}% 混合云解析`
+              : '全量云 API 解析';
+        $('hero-scheme-label').textContent = `${dbShort} + ${parseShort}`;
+        $('hero-total').textContent = amount(cur.totalY1);
+        $('hero-monthly').textContent = `${money(cur.totalY1 / 12)} / 月`;
+        $('hero-per-doc').textContent = documents > 0 ? unitCostFmt(cur.totalY1 / documents) : '¥0 / 份';
+        $('hero-year2').textContent = `${money(cur.totalY2)} / 年`;
+        $('hero-year2-label').textContent = priceMode === 'promo' ? '后续年度保守估算' : '次年续费预估';
+        $('mobile-total').textContent = money(cur.totalY1);
+
+        $('doc-count').textContent = compact(documents, '份');
+        $('doc-sub').textContent = `体检 ${compact(examCount, '份')} · 问卷 ${compact(questionCount, '份')}`;
+        $('page-count').textContent = compact(pages, '页');
+        $('page-sub').textContent = savedPages > 0 ? `结构化已减免 ${compact(savedPages, '页')}` : '两类报告均需解析提取';
+        $('storage-count').textContent = `${amount(endOfYearStoredGb)} GB`;
+        $('storage-sub').textContent = enableBackup
+          ? `主桶 ${amount(originalGb)} GB + 异地备桶 ${amount(originalGb)} GB`
+          : `单地域标准存储 ${amount(originalGb)} GB（未开异地复制）`;
+        $('api-page-count').textContent = compact(cur.apiPages, '页');
+        $('api-page-sub').textContent = cur.apiPages === 0
+          ? (pages === 0 ? '全部由上游结构化直推' : '全部由本地电脑免费解析')
+          : `占待解析页数 ${cur.effectiveShare}% · 首年 ${money(cur.apiY1)}`;
+
+        // Quotation Sheet Subtitle & Cost Composition Bar (Largest Remainder Method)
+        $('sheet-subtitle').textContent = `${dbShort} · ${enableBackup ? '双地域容灾存储' : '单地域标准存储'} · ${parseShort}`;
+        const computeAmt = cur.server + cur.db;
+        const storageAmt = cur.storageY1 + cur.replication + cur.download;
+        const domainAmt = cur.domain;
+        const apiAmt = cur.apiY1;
+        const rawParts = [computeAmt, storageAmt, domainAmt, apiAmt];
+        let pcts = [0, 0, 0, 0];
+        if (cur.totalY1 > 0) {
+          const exact = rawParts.map(v => (v / cur.totalY1) * 100);
+          pcts = exact.map(v => Math.floor(v));
+          let rem = 100 - pcts.reduce((a, b) => a + b, 0);
+          const order = exact
+            .map((v, idx) => ({ idx, frac: rawParts[idx] > 0 ? v - pcts[idx] : -1 }))
+            .sort((a, b) => b.frac - a.frac);
+          for (let k = 0; k < rem && k < order.length; k++) {
+            if (order[k].frac >= 0) pcts[order[k].idx]++;
+          }
+        }
+        const [pCompute, pStorage, pDomain, pApi] = pcts;
+        const safeTotal = Math.max(1, cur.totalY1);
+
+        $('seg-compute').style.width = `${(computeAmt / safeTotal) * 100}%`;
+        $('seg-storage').style.width = `${(storageAmt / safeTotal) * 100}%`;
+        $('seg-domain').style.width = `${(domainAmt / safeTotal) * 100}%`;
+        $('seg-api').style.width = `${(apiAmt / safeTotal) * 100}%`;
+
+        $('pct-compute').textContent = `${pCompute}%`;
+        $('pct-storage').textContent = `${pStorage}%`;
+        $('pct-domain').textContent = `${pDomain}%`;
+        $('pct-api').textContent = `${pApi}%`;
+
+        // Quotation Table Line Items
+        $('spec-server').textContent = priceMode === 'promo'
+          ? (database === 'self'
+            ? '2核 4GB / 60GB SSD / 5M · 个人首购活动 ¥188 / 年（含应用与自建库）'
+            : '2核 4GB / 60GB SSD / 5M · 个人首单活动 ¥188 / 年（独立部署应用）')
+          : (database === 'self'
+            ? '2核 4GB / 60GB SSD / 5M · ¥65/月，年付 85 折（含应用与自建库）'
+            : '2核 4GB / 60GB SSD · ¥65/月，年付 85 折（独立部署应用）');
+        $('row-server').textContent = money(cur.server);
+
+        const dbSpecLabel = managedDbPrice === 1175 ? '1核 2GB / 80GB SSD' : '1核 1GB / 40GB SSD';
+        $('spec-database').textContent = database === 'managed'
+          ? `轻量数据库 ${dbSpecLabel} · 腾讯云托管实例`
+          : '与应用主机同机自建维护 · 无需单独采购实例';
+        $('row-database').textContent = money(cur.db);
+        $('tr-database').classList.toggle('row-muted', cur.db === 0);
+
+        $('spec-storage').textContent = enableBackup
+          ? `年末双份共 ${amount(endOfYearStoredGb)} GB，首年均摊 ${amount(cur.avgGbYear1)} GB × ¥0.118/GB/月`
+          : `年末单份 ${amount(endOfYearStoredGb)} GB，首年均摊 ${amount(cur.avgGbYear1)} GB × ¥0.118/GB/月`;
+        $('row-storage').textContent = money(cur.storageY1);
+        $('tr-storage').classList.toggle('row-muted', cur.storageY1 === 0);
+
+        $('spec-copy').textContent = enableBackup
+          ? `全年 ${amount(originalGb)} GB 新增原件跨地域同步 × ¥0.50/GB`
+          : '未启用跨地域容灾复制（建议定期冷备）';
+        $('row-copy').textContent = money(cur.replication);
+        $('tr-copy').classList.toggle('row-muted', cur.replication === 0);
+
+        $('spec-download').textContent = `预估全年 ${amount(downloadGb)} GB 报告在线查阅 × ¥0.50/GB`;
+        $('row-download').textContent = money(cur.download);
+        $('tr-download').classList.toggle('row-muted', cur.download === 0);
+
+        $('spec-domain').textContent = ownDomain
+          ? '复用现有已备案域名二级解析 + 免费 SSL 证书'
+          : '.com 域名首年注册/续费 + 免费 DV SSL 证书';
+        $('row-domain').textContent = money(cur.domain);
+        $('tr-domain').classList.toggle('row-muted', cur.domain === 0);
+
+        $('spec-api').textContent = pages === 0
+          ? '上游已提供全部结构化数据，无需 PDF 解析'
+          : cur.apiPages === 0
+            ? '本地电脑处理 PDF，无需采购云解析资源包'
+            : cur.packY1.cost === 0
+              ? `云解析 ${amount(cur.apiPages)} 页（首年 1,000 页免费额度内）`
+              : `云解析 ${compact(cur.apiPages, '页')} · ${cur.packY1.planText}`;
+        $('row-api').textContent = money(cur.apiY1);
+        $('tr-api').classList.toggle('row-muted', cur.apiY1 === 0);
+        $('tr-api').classList.toggle('row-api-active', cur.apiY1 > 0);
+
+        $('receipt-total').textContent = money(cur.totalY1);
+        $('receipt-year2').textContent = `${money(cur.totalY2)} / 年`;
+        const y2Diff = cur.totalY2 - cur.totalY1;
+        $('year2-note').textContent = priceMode === 'promo'
+          ? '后续年度保守估算（服务器按常规年价，COS 存量累加）'
+          : y2Diff > 0
+            ? `次年续费预估（COS 存量累加等 +${money(y2Diff)}）`
+            : '次年续费预估';
+
+        $('bill-explanation').textContent = pages === 0
+          ? '所有报告均由上游直供结构化字段，无需 PDF 解析费用；COS 费用仍按归档原版 PDF 计算。'
+          : cur.apiPages === 0
+            ? `${structuredSources.length ? structuredSources.join('、') + '结构化直连入库；' : ''}剩余 ${amount(pages)} 页由本地电脑解析，云解析费 ¥0。云主机不承担批量 MinerU 负载。`
+            : `待解析 ${amount(pages)} 页中分流 ${amount(cur.apiPages)} 页（${cur.effectiveShare}%）交由腾讯云多模态解析 API 处理，已按最省资源包组合计价。`;
+
+        // 4-Scheme Comparison Matrix
+        const cmpBase = { priceMode, managedDbPrice, pages, originalGb, downloadGb, enableBackup, ownDomain };
+        const sEconomy = computeScenario({ ...cmpBase, database: 'self', parseMode: 'local', apiSharePct: 0 });
+        const sRec = computeScenario({ ...cmpBase, database: 'managed', parseMode: 'local', apiSharePct: 0 });
+        const sHybrid = computeScenario({ ...cmpBase, database: 'managed', parseMode: 'hybrid', apiSharePct: 10 });
+        const sCloud = computeScenario({ ...cmpBase, database: 'managed', parseMode: 'cloud', apiSharePct: 100 });
+
+        const fillCard = (idPrefix, sc) => {
+          $(idPrefix).innerHTML = `${money(sc.totalY1)}<span>/ 首期</span>`;
+          $(`${idPrefix}-unit`).textContent = `${priceMode === 'promo' ? '后续年' : '次年'}约 ${money(sc.totalY2)} · 单份 ${documents > 0 ? unitCostFmt(sc.totalY1 / documents).replace(' / 份', '') : '¥0'}`;
+        };
+        fillCard('cmp-economy', sEconomy);
+        fillCard('cmp-recommended', sRec);
+        fillCard('cmp-hybrid10', sHybrid);
+        fillCard('cmp-cloud100', sCloud);
+        $('compare-subtitle').textContent = pages === 0
+          ? '当前已勾选全部上游结构化直连（待解析页数为 0），因此云解析方案与本地解析方案价格相同；点击任一方案可切换并重置为对应预设。'
+          : '基于当前填写的报告份数、容灾与域名设置动态重算，点击任一方案可直接带入上方明细表。';
+
+        const activePreset = detectActivePreset(database, parseMode, apiShareInput, examStructured, questionStructured);
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.preset === activePreset);
+        });
+        document.querySelectorAll('.scheme-card').forEach(card => {
+          const isCur = card.dataset.cardPreset === activePreset;
+          card.classList.toggle('current', isCur);
+          const applyBtn = card.querySelector('.scheme-apply-btn');
+          if (applyBtn) applyBtn.textContent = isCur ? '当前已选方案' : '选用此方案';
+        });
+
+        // Print-only Configuration Summary
+        $('print-config-summary').innerHTML = `<strong>当前测算配置：</strong>服务器按${priceMode === 'promo' ? '活动首购价（需符合资格）' : '常规年付价'}；架构为「${dbShort}${database === 'managed' ? '（' + dbSpecLabel + '）' : ''} + ${parseShort}」；业务规模为每年 ${amount(documents)} 份报告（待解析 ${amount(pages)} 页，云端解析 ${amount(cur.apiPages)} 页）；存储策略为「${enableBackup ? '双地域异地容灾备份（年末 ' + amount(endOfYearStoredGb) + ' GB）' : '单地域标准存储（年末 ' + amount(endOfYearStoredGb) + ' GB）'}」；${ownDomain ? '复用现有域名' : '含新购 .com 域名'}。`;
+
+        // Clipboard Summary Text
+        currentSummary = [
+          `【晋城矿区健康数据平台 · 腾讯云部署与解析预算报价单】`,
+          `一、预算汇总`,
+          `• 首期预计采购：${money(cur.totalY1)}（按12个月折合月均 ${money(cur.totalY1 / 12)}，单份报告均摊 ${documents > 0 ? unitCostFmt(cur.totalY1 / documents) : '¥0'}）`,
+          `• ${priceMode === 'promo' ? '后续年度保守估算' : '次年续费预估'}：${money(cur.totalY2)} / 年（服务器按常规年价、COS 按新增与存量测算）`,
+          ``,
+          `二、首期费用明细（服务器${priceMode === 'promo' ? '活动价' : '常规年付价'}）`,
+          `1. 轻量应用服务器：${money(cur.server)}（${database === 'self' ? '2核4GB/60GB 同机部署' : '2核4GB/60GB 独立应用'}）`,
+          `2. MySQL 数据库：${money(cur.db)}（${database === 'managed' ? '独立轻量数据库 ' + dbSpecLabel : '同机自建 MySQL'}）`,
+          `3. COS 对象存储：${money(cur.storageY1)}（年末共 ${amount(endOfYearStoredGb)} GB）`,
+          `4. COS 跨地域复制：${money(cur.replication)}（${enableBackup ? '已开启异地容灾' : '未开启'}）`,
+          `5. COS 公网下载：${money(cur.download)}（按 ${amount(downloadGb)} GB/年估算）`,
+          `6. 域名与 SSL：${money(cur.domain)}（${ownDomain ? '复用已有域名' : '新购 .com 域名'}）`,
+          `7. 腾讯云 PDF 解析 API：${money(cur.apiY1)}（${cur.apiPages > 0 ? (cur.packY1.planText || '首年免费额度内') : '本地解析 / 结构化直连'}）`,
+          ``,
+          `三、测算规模与边界`,
+          `• 年度报告：${amount(documents)} 份（体检 ${amount(examCount)} 份 + 问卷 ${amount(questionCount)} 份），待解析 ${amount(pages)} 页`,
+          `• MySQL 增长估算：${mysqlLowGb.toFixed(1)}～${mysqlHighGb.toFixed(1)} GB/年（结构化字段、索引及摘要；PDF 原件存 COS）`,
+          `• 结构化直连来源：${structuredSources.join('、') || '无'}`,
+          `• 备注：服务器按 2026-12-03 腾讯云中国内地${priceMode === 'promo' ? '活动首购价（需符合资格）' : '常规年付价'}估算；活动价结算页为准，后续年度服务器按常规年价测算。不含软件研发、医院接口改造及人工审校费用。`
+        ].join('\n');
+      }
+
+      function applyPreset(preset) {
+        $('exam-structured').checked = false;
+        $('question-structured').checked = false;
+        if (preset === 'economy') {
+          setRadio('database', 'self');
+          setRadio('parse', 'local');
+        } else if (preset === 'recommended') {
+          setRadio('database', 'managed');
+          setRadio('parse', 'local');
+        } else if (preset === 'hybrid10') {
+          setRadio('database', 'managed');
+          setRadio('parse', 'hybrid');
+          $('api-share').value = '10';
+        } else if (preset === 'cloud100') {
+          setRadio('database', 'managed');
+          setRadio('parse', 'cloud');
+        }
+        render();
+      }
+
+      async function copyBudgetText(triggerBtn, defaultText) {
+        try {
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(currentSummary);
+          } else {
+            const area = document.createElement('textarea');
+            area.value = currentSummary;
+            area.style.position = 'fixed';
+            area.style.opacity = '0';
+            document.body.append(area);
+            area.select();
+            if (!document.execCommand('copy')) throw new Error('copy failed');
+            area.remove();
+          }
+          triggerBtn.textContent = '✓ 已复制报价单';
+        } catch (_) {
+          triggerBtn.textContent = '复制失败，请手动复制';
+        }
+        window.setTimeout(() => { triggerBtn.textContent = defaultText; }, 2400);
+      }
+
+      // Event Bindings
+      document.querySelectorAll(
+        'input[name="database"], input[name="parse"], #server-pricing, #db-size, #api-share, #exam-structured, #question-structured, #enable-backup, #own-domain, #assumptions input'
+      ).forEach(el => {
+        el.addEventListener('input', render);
+        el.addEventListener('change', render);
+      });
+
+      document.querySelectorAll('[data-preset], [data-apply-preset]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          applyPreset(btn.dataset.preset || btn.dataset.applyPreset);
+        });
+      });
+
+      document.querySelectorAll('.pct-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          $('api-share').value = btn.dataset.pct;
+          render();
+        });
+      });
+
+      $('reset-params-btn').addEventListener('click', () => {
+        $('exam-count').value = DEFAULTS.examCount;
+        $('exam-pages').value = DEFAULTS.examPages;
+        $('exam-mb').value = DEFAULTS.examMb;
+        $('question-count').value = DEFAULTS.questionCount;
+        $('question-pages').value = DEFAULTS.questionPages;
+        $('question-mb').value = DEFAULTS.questionMb;
+        $('download-gb').value = DEFAULTS.downloadGb;
+        render();
+      });
+
+      $('copy-summary').addEventListener('click', () => copyBudgetText($('copy-summary'), '复制规范报价文本'));
+      $('top-copy-btn').addEventListener('click', () => copyBudgetText($('top-copy-btn'), '复制摘要'));
+      $('mobile-copy-btn').addEventListener('click', () => copyBudgetText($('mobile-copy-btn'), '复制报价'));
+
+      $('print-sheet').addEventListener('click', () => window.print());
+      $('top-print-btn').addEventListener('click', () => window.print());
+
+      render();
+    })();
+  </script>
+</body>
+</html>

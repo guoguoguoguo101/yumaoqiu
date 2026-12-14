@@ -1,0 +1,20 @@
+node_modules/
+dist/
+*.tsbuildinfo
+*.log
+
+# Local deployment settings and archives
+.edgeone/
+/deploy-heal2-with-token.ps1
+*.zip
+/tmp/
+.env
+.env.*
+!.env.example
+*.local
+
+# Editor and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
